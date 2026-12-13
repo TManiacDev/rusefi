@@ -113,6 +113,62 @@
 			"rtos": "auto",
 			"runToMain": true,
 			"preLaunchTask": "Build Firmware (Atlas H7)"
+		},
+		{
+			// Second VS Code window, running on Windows instead of in the
+			// container: build in the container, flash and step here. No
+			// CubeIDE project import - only its binaries are used:
+			//   gdb              externaltools.gnu-tools-for-stm32.14.3.rel1
+			//   ST-LINK server   externaltools.stlink-gdb-server (servertype stlink)
+			// Deliberately WITHOUT preLaunchTask: the upstream tasks fall back to
+			// "wsl bash -lc 'make ...'" on Windows and there is no toolchain in
+			// WSL, so building here would either fail or diverge silently.
+			"name": "Debug F40x (Windows host, ST-LINK)",
+			"type": "cortex-debug",
+			"request": "launch",
+			"cwd": "${workspaceFolder}/firmware",
+			"executable": "${workspaceFolder}/firmware/build/rusefi.elf",
+			"device": "STM32F407VG",
+			"svdFile": "${workspaceFolder}/firmware/ext/cmsis-svd/STM32F405.svd",
+			"servertype": "stlink",
+			"stlinkPath": "C:/ST/STM32CubeIDE_2.3.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.stlink-gdb-server.win32_2.2.600.202610020835/tools/bin/ST-LINK_gdbserver.exe",
+			"stm32cubeprogrammer": "C:/ST/STM32CubeIDE_2.3.0/STM32CubeIDE",
+			"armToolchainPath": "C:/ST/STM32CubeIDE_2.3.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740/tools/bin",
+			// the ELF contains container paths (/work/...); map them onto the
+			// checkout as this window sees it (\\wsl.localhost\... on Windows)
+			"sourceFileMap": {
+				"/work": "${workspaceFolder}"
+			},
+			"rtos": "auto",
+			"runToMain": true
+		},
+		{
+			// Fallback if the ST-LINK GDB server misbehaves: ST's own OpenOCD,
+			// which ships with CubeIDE together with the matching scripts.
+			// Verified locally: both cfg files load, adapter probing works.
+			"name": "Debug F40x (Windows host, CubeIDE OpenOCD)",
+			"type": "cortex-debug",
+			"request": "launch",
+			"cwd": "${workspaceFolder}/firmware",
+			"executable": "${workspaceFolder}/firmware/build/rusefi.elf",
+			"device": "STM32F407VG",
+			"v1": false,
+			"svdFile": "${workspaceFolder}/firmware/ext/cmsis-svd/STM32F405.svd",
+			"servertype": "openocd",
+			"serverpath": "C:/ST/STM32CubeIDE_2.3.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.openocd.win32_2.4.600.202608181633/tools/bin/openocd.exe",
+			"searchDir": [
+				"C:/ST/STM32CubeIDE_2.3.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.debug.openocd_2.3.500.202610271100/resources/openocd/st_scripts"
+			],
+			"configFiles": [
+				"interface/stlink.cfg",
+				"target/stm32f4x.cfg"
+			],
+			"armToolchainPath": "C:/ST/STM32CubeIDE_2.3.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740/tools/bin",
+			"sourceFileMap": {
+				"/work": "${workspaceFolder}"
+			},
+			"rtos": "auto",
+			"runToMain": true
 		}
 	]
 }

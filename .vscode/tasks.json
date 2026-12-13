@@ -226,6 +226,33 @@
 				"kind": "build",
 				"isDefault": true
 			}
+		},
+		{
+			// current way of building a board: meta-info.env instead of PROJECT_BOARD
+			"label": "Build Firmware (f407-discovery)",
+			"type": "shell",
+			"command": "bash bin/compile.sh config/boards/f407-discovery/meta-info.env",
+			"options": {
+				"cwd": "${workspaceRoot}/firmware"
+			},
+			"problemMatcher": [],
+			"group": {
+				"kind": "build",
+				"isDefault": false
+			}
+		},
+		{
+			// compile_commands.json for clangd/cpptools is NOT possible here:
+			// every make run forks Gradle (java_tools.mk uses .FORCE targets) and
+			// "bear -- make" then waits for the daemon forever. Measured twice,
+			// killed after 600 s. Use cpptools heuristics instead.
+			"label": "Clean Firmware",
+			"type": "shell",
+			"command": "make clean",
+			"options": {
+				"cwd": "${workspaceRoot}/firmware"
+			},
+			"problemMatcher": []
 		}
 	]
 }

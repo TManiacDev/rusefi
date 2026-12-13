@@ -1,0 +1,43 @@
+// Dev container for this fork.
+//
+// Uses the same compose service as ./docker/rusefi.sh, so IDE and command line
+// share one image, one set of volumes and the same environment.
+//
+// Open it with "Dev Containers: Reopen in Container" and pick "rusEFI (docker)".
+// The image must exist first (./docker/rusefi.sh build) - this config does not
+// rebuild it, it only attaches to docker/docker-compose.yml.
+//
+// Why a subfolder instead of editing .devcontainer/devcontainer.json: that file
+// belongs to upstream and still points at the EOL ubuntu:mantic image.
+{
+    "name": "rusEFI (docker)",
+    "dockerComposeFile": [
+        "../../docker/docker-compose.yml"
+    ],
+    "service": "rusefi",
+    "workspaceFolder": "/work",
+    "remoteUser": "dev",
+    "shutdownAction": "stopCompose",
+    // simulator: TunerStudio/console on the host can connect
+    "forwardPorts": [
+        29001,
+        29002
+    ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "marus25.cortex-debug",
+                "vadimcn.vscode-lldb",
+                "eamodio.gitlens",
+                "Gruntfuggly.todo-tree"
+            ],
+            "settings": {
+                // firmware/Makefile: USE_CPPOPT = -std=c++20
+                "C_Cpp.default.cppStandard": "c++20",
+                "C_Cpp.default.intelliSenseMode": "linux-gcc-arm",
+                "terminal.integrated.defaultProfile.linux": "bash"
+            }
+        }
+    }
+}

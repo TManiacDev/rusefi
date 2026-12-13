@@ -71,6 +71,30 @@ unit tests ~4 min, simulator ~45 s, Java ~30 s.
   `rusefi-dev_ccache`, never in the repo.
 - Simulator ports 29001/29002 are published on 127.0.0.1 only.
 
+## VS Code (two windows, one checkout)
+
+| Window | How to open | Use |
+|---|---|---|
+| 1 | "Dev Containers: Reopen in Container" -> pick **rusEFI (docker)** | build, test, IntelliSense, terminal |
+| 2 | open `\\wsl.localhost\Ubuntu-24.04\home\<user>\src\rusefi` on Windows | `F5` only: flash + debug via CubeIDE binaries |
+
+- `.devcontainer/rusefi-docker/devcontainer.json` attaches to
+  `docker/docker-compose.yml`, so the IDE uses the same image, volumes and
+  ports as `rusefi.sh`. The image must exist first (`./docker/rusefi.sh build`).
+  The upstream `.devcontainer/devcontainer.json` is untouched - it still points
+  at the EOL `ubuntu:mantic` image.
+- Container tasks: `Build Firmware (f407-discovery)`, `Build Unit Tests`,
+  `Build Simulator`, `Clean Firmware`.
+- The Windows window must **not** build: the upstream tasks fall back to
+  `wsl bash -lc 'make ...'` and there is no toolchain in WSL.
+- `Debug F40x (Windows host, ST-LINK)` and `... (CubeIDE OpenOCD)` use CubeIDE's
+  GDB plus ST's gdbserver or OpenOCD, and `sourceFileMap` maps `/work` onto
+  `${workspaceFolder}`. Both have **no** preLaunchTask on purpose.
+- `compile_commands.json` (clangd) is **not** obtainable here: every `make` run
+  forks Gradle (`java_tools.mk` `.FORCE` targets) and `bear -- make` waits for
+  that daemon forever - tested twice, 600 s timeout each. Use the cpptools
+  heuristics instead.
+
 ## Pitfalls (all observed on this machine)
 
 **1. Generated files are dirty after every build - that is normal.**

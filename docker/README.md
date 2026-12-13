@@ -89,6 +89,22 @@ cache only - the sources are borrowed during the build and deleted again. The
 Measured with `--network none`: firmware 57 s (654 KB), Java console 23 s,
 simulator ~40 s.
 
+## VS Code
+
+Two windows on the same checkout:
+
+1. **Container** - "Dev Containers: Reopen in Container", pick `rusEFI (docker)`.
+   Config: `.devcontainer/rusefi-docker/devcontainer.json` (attaches to this
+   compose file, so no second image build). Tasks: `Build Firmware
+   (f407-discovery)`, `Build Unit Tests`, `Build Simulator`.
+2. **Windows** - open the folder through `\\wsl.localhost\...` and use `F5` with
+   `Debug F40x (Windows host, ST-LINK)`; it uses CubeIDE's GDB and ST-LINK
+   gdbserver, no CubeIDE project import. Never build in this window - the
+   upstream tasks fall back to `wsl bash -lc 'make ...'` without a toolchain.
+
+Note: `compile_commands.json` cannot be generated here - `bear -- make` hangs
+because every make run forks Gradle. The cpptools heuristics are used instead.
+
 ## Not covered here
 
 - **Flashing / debugging** the ECU happens on the host. Windows keeps the

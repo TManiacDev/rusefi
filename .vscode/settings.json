@@ -19,23 +19,22 @@
 		"**/.dep": true,
 		"**/build/lst": true,
 		"**/build/obj": true,
-		"hardware/": true,
+		"hardware/": true
 	},
 	"search.exclude": {
 		"**/.dep": true,
 		"**/build/lst": true,
 		"**/build/obj": true,
 		"hardware/": true,
-		"firmware/ChibiOS/demos": true,
+		"firmware/ChibiOS/demos": true
 	},
 	"cSpell.words": [
 		"IACV"
 	],
-	"files.associations": {
-		"*.input": "ini"
-	},
-	"C_Cpp.formatting": "vcFormat",
+	// the repository ships a .clang-format; vcFormat ignored it
+	"C_Cpp.formatting": "clangFormat",
+	"C_Cpp.clang_format_style": "file",
 	"Lua.diagnostics.disable": [
 		"lowercase-global"
-	],
+	]
 }
