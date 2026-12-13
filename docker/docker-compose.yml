@@ -1,0 +1,51 @@
+# =============================================================================
+# rusEFI dev container
+#
+#   docker compose build            # build rusefi-dev:local
+#   docker compose run --rm rusefi  # one-shot shell
+#   docker compose up -d            # long running container
+#   docker compose exec rusefi bash # shell inside it
+#
+# Usually you want the wrapper instead: make -f docker/Makefile help
+#
+# The repository has to live on the Linux filesystem (WSL ext4), not on
+# /mnt/c or /mnt/k - a bind mount from NTFS makes every build several times
+# slower (see firmware/readme.md).
+# =============================================================================
+name: rusefi-dev
+
+services:
+  rusefi:
+    build:
+      # The image does not COPY any sources yet, so the tiny docker/ directory
+      # is enough as build context. Phase 4 (offline pre-warm) has to switch
+      # this to "context: .." plus a repo root .dockerignore.
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Must match the owner of the bind mounted repo, otherwise generated
+        # files end up owned by root. The Makefile exports RUSEFI_UID/GID.
+        USER_UID: "${RUSEFI_UID:-1000}"
+        USER_GID: "${RUSEFI_GID:-1000}"
+    image: rusefi-dev:local
+    init: true
+    working_dir: /work
+    tty: true
+    stdin_open: true
+    command: ["bash"]
+    volumes:
+      # the source tree (name is inherited from the image: user "dev")
+      - ..:/work
+      # caches stay outside the repo and survive rebuilds
+      - gradle-cache:/opt/gradle-home
+      - ccache:/home/dev/.ccache
+    ports:
+      # simulator: TunerStudio talks to these ports (simulator/readme.md)
+      - "127.0.0.1:29001:29001"
+      - "127.0.0.1:29002:29002"
+    environment:
+      TERM: xterm-256color
+
+volumes:
+  gradle-cache:
+  ccache:
