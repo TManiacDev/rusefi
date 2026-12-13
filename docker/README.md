@@ -71,6 +71,24 @@ docker compose -f docker/docker-compose.yml run --rm rusefi bash
 - **Ports.** `29001` and `29002` are published to localhost only - those are the
   simulator's TunerStudio ports (`simulator/readme.md`).
 
+## Offline image ("air-gapped")
+
+`rusefi-offline:local` is `rusefi-dev:local` plus the Gradle dependency cache, so
+firmware, unit tests, simulator and the Java console build with **no network**:
+
+```bash
+./docker/rusefi.sh build-offline     # ~2 min, downloads once
+./docker/rusefi.sh verify-offline    # firmware build with --network none
+```
+
+The image is 6.2 GB (5.4 GB toolchain + 0.8 GB Gradle cache) and carries the
+cache only - the sources are borrowed during the build and deleted again. The
+`.dockerignore` at the repo root keeps the build context at ~1 GB instead of
+6 GB.
+
+Measured with `--network none`: firmware 57 s (654 KB), Java console 23 s,
+simulator ~40 s.
+
 ## Not covered here
 
 - **Flashing / debugging** the ECU happens on the host. Windows keeps the

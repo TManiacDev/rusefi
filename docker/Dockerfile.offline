@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1.7
+# =============================================================================
+# rusEFI offline image ("air-gapped")
+#
+# Adds the Gradle dependency cache to rusefi-dev:local, so that firmware, unit
+# tests, the simulator and the Java console can be built with no network:
+#
+#   ./docker/rusefi.sh build-offline      # docker build from the repo root
+#   ./docker/rusefi.sh verify-offline     # hermetic build with --network none
+#
+# The sources are only borrowed while warming: they are bind-mounted from the
+# build context and copied into a scratch directory inside a single RUN, so
+# neither the code nor the git history ends up in a layer. The final image
+# carries the Gradle cache and nothing else.
+#
+# .git is not part of the context (.dockerignore, ~2 GB), but
+# java_console/ui/build.gradle calls "git rev-parse HEAD" for its provenance
+# resource - hence the throw-away repository below. It only affects the cached
+# dependency set, not the artifact: a real build evaluates it again in the
+# mounted checkout.
+# =============================================================================
+ARG BASE_IMAGE=rusefi-dev:local
+
+FROM ${BASE_IMAGE} AS warm
+USER root
+RUN --mount=type=bind,source=.,target=/ctx \
+    set -eux; \
+    mkdir -p /warm; \
+    cp -a /ctx/. /warm/; \
+    test -f /warm/Makefile; \
+    chown -R dev:dev /warm; \
+    runuser -u dev -- bash -lc 'set -eux; cd /warm; \
+        git init -q; \
+        git -c user.email=warm@local -c user.name=warm commit -q --allow-empty -m "cache warm-up"; \
+        git tag warm; \
+        ./gradlew --no-daemon \
+            :config_definition:shadowJar \
+            :config_definition_base:shadowJar \
+            :enum_to_string:shadowJar \
+            :ts_plugin_launcher:shadowJar \
+            :gcc_map_reader:shadowJar \
+            :openblt_wipe_generator:shadowJar \
+            :ui:shadowJar'; \
+    rm -rf /warm; \
+    echo "--- gradle cache ---"; \
+    du -sh /opt/gradle-home
+
+FROM ${BASE_IMAGE}
+COPY --from=warm /opt/gradle-home /opt/gradle-home
+WORKDIR /work
+CMD ["/bin/bash"]

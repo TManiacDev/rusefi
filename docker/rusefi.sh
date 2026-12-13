@@ -118,6 +118,8 @@ rusEFI dev container (rusefi-dev:local)
 
   reset-generated  restore generated sources and drop the sentinels
                    use this after "git checkout" of generated files
+  build-offline    build rusefi-offline:local (Gradle cache baked in)
+  verify-offline   build fw with --network none to prove it is offline-capable
   clean              remove container and caches (Gradle/ccache)
   clean-all          remove build dirs, sentinels, container and caches (-y)
 
@@ -155,6 +157,12 @@ nproc' ;;
     sim)             run "cd simulator && make -j${JOBS}" ;;
     java)            run "./gradlew --no-daemon :ui:shadowJar :ts_plugin_launcher:shadowJar" ;;
     reset-generated) reset_generated ;;
+    build-offline)
+        docker build -f "${DOCKER_DIR}/Dockerfile.offline" -t rusefi-offline:local "${REPO_ROOT}" ;;
+    verify-offline)
+        # no network, no compose volumes: proves the baked-in Gradle cache is enough
+        docker run --rm --network none -v "${REPO_ROOT}":/work -w /work rusefi-offline:local \
+            bash -lc "cd firmware && make clean >/dev/null && bash bin/compile.sh config/boards/${BOARD}/meta-info.env" ;;
     clean)           "${COMPOSE[@]}" down --remove-orphans --volumes "$@" ;;
     clean-all)       clean_all "$@" ;;
     *)

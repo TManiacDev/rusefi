@@ -1,0 +1,31 @@
+# Build context filter for docker/Dockerfile.offline (context = repo root).
+#
+# The offline image copies the sources once to warm the Gradle cache and deletes
+# them afterwards. Only the sources are needed - no VCS history and no build
+# output - which keeps the context at ~1.3 GB instead of ~6 GB.
+#
+# Deliberately NOT excluded: firmware/ext/openblt/Host/Source/LibOpenBLT/build
+# and misc/libopenblt_jni/build - despite the name those are CMake source
+# directories, not build output.
+
+.git
+.gitmodules
+.gradle
+
+# Gradle / build output
+build
+firmware/build
+simulator/build
+unit_tests/build
+console
+artifacts
+deliver
+java_console/*/build
+java_tools/*/build
+
+# test output (thousands of directories)
+**/test_results
+
+# editor / OS noise
+**/.DS_Store
+**/*.swp
