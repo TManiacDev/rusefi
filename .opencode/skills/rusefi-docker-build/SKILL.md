@@ -32,6 +32,8 @@ Run from the repository root (`~/src/rusefi`):
 ./docker/rusefi.sh shell              # interactive shell in the container
 ./docker/rusefi.sh verify             # toolchain/JDK/uid self test
 ./docker/rusefi.sh reset-generated    # restore generated sources + drop sentinels
+./docker/rusefi.sh build-offline      # rusefi-offline:local with Gradle cache
+./docker/rusefi.sh verify-offline     # firmware build with --network none
 ./docker/rusefi.sh clean-all          # remove build dirs, sentinels, volumes (-y)
 ```
 
@@ -44,6 +46,8 @@ unit tests ~4 min, simulator ~45 s, Java ~30 s.
 | Path | Purpose |
 |---|---|
 | `docker/Dockerfile` | toolchain image, pinned ARM GCC + JDK 17/11, non-root user `dev` |
+| `docker/Dockerfile.offline` | `rusefi-dev:local` + warmed Gradle cache, for `--network none` |
+| `.dockerignore` | trims the offline build context from 6 GB to ~1 GB |
 | `docker/docker-compose.yml` | service `rusefi`, project `rusefi-dev`, bind mount `..:/work` |
 | `docker/rusefi.sh` | host helper, all commands above |
 | `docker/Makefile` | optional shim for people with `make` |
@@ -99,6 +103,12 @@ embeds `__DATE__ " - " __TIME__`. Same size, different hash - expected.
 
 **5. Unit test trace warnings are benign.** The run prints ~26 lines of
 `Error creating file [test_results/..._trace.json]`; all tests still pass.
+
+**6. The offline image needs a throw-away git repo.** `.git` is excluded from the
+build context (2 GB), but `java_console/ui/build.gradle:132` calls
+`git rev-parse HEAD` for its provenance resource. `docker/Dockerfile.offline`
+therefore runs `git init` + an empty commit inside the warm-up directory. Do not
+"clean that up" - the build fails with exit code 128 without it.
 
 ## Reset procedures
 
