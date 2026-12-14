@@ -56,7 +56,7 @@ docker compose -f docker/docker-compose.yml run --rm rusefi bash
 | `clean-all` | additionally remove `firmware/build`, `simulator/build`, `unit_tests/build`, `console/` |
 
 ```bash
-./docker/rusefi.sh fw BOARD=uaefi JOBS=8
+./docker/rusefi.sh fw BOARD=hellen/uaefi JOBS=8
 ```
 
 ## How it works

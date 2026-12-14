@@ -24,7 +24,7 @@ Run from the repository root (`~/src/rusefi`):
 
 ```bash
 ./docker/rusefi.sh fw                 # firmware, BOARD=f407-discovery (default)
-./docker/rusefi.sh fw BOARD=uaefi     # other board
+./docker/rusefi.sh fw BOARD=nucleo_f429     # other board (path below firmware/config/boards)
 ./docker/rusefi.sh test               # unit tests (1976 tests, ~4 min cold)
 ./docker/rusefi.sh sim                # Linux simulator
 ./docker/rusefi.sh enums              # codegen: enums + docs

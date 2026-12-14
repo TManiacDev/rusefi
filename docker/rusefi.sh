@@ -10,7 +10,8 @@
 #   ./docker/rusefi.sh verify
 #   ./docker/rusefi.sh shell
 #   ./docker/rusefi.sh fw            # BOARD=f407-discovery
-#   ./docker/rusefi.sh fw BOARD=uaefi
+#   ./docker/rusefi.sh fw BOARD=nucleo_f429
+#   ./docker/rusefi.sh fw BOARD=hellen/uaefi
 #   ./docker/rusefi.sh reset-generated
 #   ./docker/rusefi.sh clean-all
 #
@@ -18,6 +19,24 @@
 # "make -f docker/Makefile <target>".
 # =============================================================================
 set -euo pipefail
+
+# "command KEY=VALUE" overrides are accepted like make does, e.g.
+#   ./docker/rusefi.sh fw BOARD=nucleo_f429
+#   ./docker/rusefi.sh fw BOARD=hellen/uaefi JOBS=8
+# "BOARD=... ./docker/rusefi.sh fw" (environment prefix) works as well.
+_args=()
+for _arg in "$@"; do
+    if [[ "${_arg}" =~ ^[A-Za-z_][A-Za-z0-9_]*=.* ]]; then
+        export "${_arg}"
+    else
+        _args+=("${_arg}")
+    fi
+done
+if [ "${#_args[@]}" -gt 0 ]; then
+    set -- "${_args[@]}"
+else
+    set --
+fi
 
 DOCKER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${DOCKER_DIR}/.." && pwd)"
@@ -110,7 +129,9 @@ rusEFI dev container (rusefi-dev:local)
   exec             shell in the running container
   logs             last 100 log lines
 
-  fw               build firmware       BOARD=f407-discovery (default)
+  fw               build firmware; BOARD defaults to f407-discovery
+                   ./docker/rusefi.sh fw BOARD=nucleo_f429
+                   ./docker/rusefi.sh fw BOARD=hellen/uaefi JOBS=8
   enums            codegen: enums and docs
   test             build and run the unit tests
   sim              build the Linux simulator
